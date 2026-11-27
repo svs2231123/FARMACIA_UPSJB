@@ -24,6 +24,11 @@ class User extends Authenticatable
         return $this->belongsTo(Rol::class);
     }
 
+    public function esAdmin(): bool
+    {
+        return $this->rol?->nombre === 'Administrador';
+    }
+
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);

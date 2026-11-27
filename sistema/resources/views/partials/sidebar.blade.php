@@ -25,7 +25,7 @@
             </a>
         </li>
         <li class="nav-item">
-          <a href="" class="nav-link sidebar-link text-white-50 rounded-4 px-3 py-2 d-flex align-items-center gap-2" aria-current="">
+          <a href="{{ route('reports.index') }}" class="nav-link sidebar-link text-white-50 rounded-4 px-3 py-2 d-flex align-items-center gap-2 {{ request()->is(['reports*']) ? 'active_item' : null }}" aria-current="{{ request()->is(['reports*']) ? 'page' : null }}">
             <i class="bi bi-bar-chart fs-6"></i><span class="small fw-medium">Reportes</span>
           </a>
         </li>
@@ -52,6 +52,7 @@
 
       <p class="sidebar-section-title text-white-50 text-uppercase fw-semibold px-3 mb-2 mt-3">Configuraciones</p>
       <ul class="nav flex-column gap-1">
+        @if (Auth::user()->esAdmin())
         <li class="nav-item">
           <a href="{{ route('roles.index') }}" class="nav-link sidebar-link text-white-50 rounded-4 px-3 py-2 d-flex align-items-center gap-2 {{ request()->is(['roles*']) ? 'active_item' : null }}" aria-current="{{ request()->is(['roles*']) ? 'page' : null }}">
             <i class="bi bi-shield fs-6"></i><span class="small fw-medium">Roles</span>
@@ -62,6 +63,7 @@
             <i class="bi bi-person-gear fs-6"></i><span class="small fw-medium">Usuarios</span>
           </a>
         </li>
+        @endif
         <li class="nav-item">
           <a href="{{ route('categories.index') }}"
                     class="nav-link sidebar-link text-white-50 rounded-4 px-3 py-2 d-flex
@@ -86,11 +88,11 @@
               aria-haspopup="true"
               aria-label="Opciones de cuenta">
         <div class="user-avatar rounded-circle bg-primary d-flex align-items-center justify-content-center flex-shrink-0">
-          <span class="text-white fw-bold lh-1">SJ</span>
+          <span class="text-white fw-bold lh-1">{{ mb_strtoupper(mb_substr(Auth::user()->name, 0, 2)) }}</span>
         </div>
         <div class="lh-sm overflow-hidden flex-grow-1 text-start">
-          <div class="text-white fw-semibold small">Administrador</div>
-          <div class="text-white-50" style="font-size:.7rem">admin@sanjuan.com</div>
+          <div class="text-white fw-semibold small text-truncate">{{ Auth::user()->name }}</div>
+          <div class="text-white-50 text-truncate" style="font-size:.7rem">{{ Auth::user()->rol->nombre ?? Auth::user()->email }}</div>
         </div>
         <i class="bi bi-chevron-up text-white-50 small user-menu-chevron"></i>
       </button>
@@ -98,18 +100,18 @@
         <li class="px-3 py-2 border-bottom" style="background:var(--bs-tertiary-bg)">
           <div class="d-flex align-items-center gap-2">
             <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width:40px;height:40px">
-              <span class="text-white fw-bold small">SJ</span>
+              <span class="text-white fw-bold small">{{ mb_strtoupper(mb_substr(Auth::user()->name, 0, 2)) }}</span>
             </div>
             <div class="lh-sm overflow-hidden">
-              <div class="fw-semibold small">Administrador</div>
-              <div class="text-secondary" style="font-size:.7rem">admin@sanjuan.com</div>
-              <span class="badge bg-primary-subtle text-primary mt-1 px-2 rounded-pill" style="font-size:.6rem;font-weight:600">Super Admin</span>
+              <div class="fw-semibold small">{{ Auth::user()->name }}</div>
+              <div class="text-secondary" style="font-size:.7rem">{{ Auth::user()->email }}</div>
+              <span class="badge bg-primary-subtle text-primary mt-1 px-2 rounded-pill" style="font-size:.6rem;font-weight:600">{{ Auth::user()->rol->nombre ?? 'Sin rol' }}</span>
             </div>
           </div>
         </li>
-        <li><a class="dropdown-item d-flex align-items-center gap-2 py-2 small" href="#" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="bi bi-person-circle fs-6 text-secondary"></i>Mi Perfil</a></li>
-        <li><a class="dropdown-item d-flex align-items-center gap-2 py-2 small" href="#"><i class="bi bi-shield-lock fs-6 text-secondary"></i>Cambiar Contraseña</a></li>
-        <li><a class="dropdown-item d-flex align-items-center gap-2 py-2 small" href="#"><i class="bi bi-sliders fs-6 text-secondary"></i>Preferencias</a></li>
+        <li><a class="dropdown-item d-flex align-items-center gap-2 py-2 small" href="{{ route('profile.show') }}"><i class="bi bi-person-circle fs-6 text-secondary"></i>Mi Perfil</a></li>
+        <li><a class="dropdown-item d-flex align-items-center gap-2 py-2 small" href="{{ route('profile.password') }}"><i class="bi bi-shield-lock fs-6 text-secondary"></i>Cambiar Contraseña</a></li>
+        <li><a class="dropdown-item d-flex align-items-center gap-2 py-2 small" href="{{ route('profile.preferences') }}"><i class="bi bi-sliders fs-6 text-secondary"></i>Preferencias</a></li>
         <li><hr class="dropdown-divider my-1"></li>
         <li><a class="dropdown-item d-flex align-items-center gap-2 py-2 small text-danger fw-medium" href="#" data-bs-toggle="modal" data-bs-target="#logoutModal"><i class="bi bi-box-arrow-right fs-6"></i>Cerrar Sesión</a></li>
       </ul>

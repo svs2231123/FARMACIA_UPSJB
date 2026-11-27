@@ -9,7 +9,7 @@
     <div class="card bg-white border-0 shadow-sm border-5 border-top border-secondary">
         <div class="card-body">
             {{-- PUT /medicines/{id} → MedicineController@update --}}
-            <form action="{{ route('medicines.update', $medicine->id) }}" method="POST">
+            <form action="{{ route('medicines.update', $medicine->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 @include('management.medicines.form')

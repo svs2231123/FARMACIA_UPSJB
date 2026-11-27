@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Medicine;
 use App\Models\Sale;
-use App\Models\User;
 use DomainException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class SaleController extends Controller
@@ -34,15 +34,9 @@ class SaleController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
         ]);
 
-        // Mientras no haya login, la venta se asigna al primer usuario
-        $userId = auth()->id() ?? User::first()?->id;
+        // La venta se registra a nombre del usuario que inició sesión
+        $userId = Auth::id();
 
-        if (! $userId) {
-            return back()->withInput()
-                ->with('error', 'Registre un usuario antes de realizar ventas.');
-        }
-
-        // Si un medicamento llega en varias filas, se suman sus cantidades
         $quantities = collect($validated['items'])
             ->groupBy('medicine_id')
             ->map(fn ($rows) => $rows->sum('quantity'))
@@ -52,8 +46,6 @@ class SaleController extends Controller
             DB::transaction(function () use ($validated, $userId, $quantities) {
                 $details = [];
                 $total = 0;
-
-                // 1. Verificar stock (lockForUpdate evita vender dos veces la misma unidad)
                 foreach ($quantities as $medicineId => $quantity) {
                     $medicine = Medicine::lockForUpdate()->findOrFail($medicineId);
 
@@ -63,13 +55,11 @@ class SaleController extends Controller
                         );
                     }
 
-                    // El precio siempre sale de la base de datos, nunca del formulario
                     $subtotal = round($medicine->price * $quantity, 2);
                     $total += $subtotal;
                     $details[] = [$medicine, $quantity, $subtotal];
                 }
 
-                // 2. Cabecera
                 $sale = Sale::create([
                     'customer_id' => $validated['customer_id'],
                     'user_id' => $userId,
@@ -77,7 +67,6 @@ class SaleController extends Controller
                     'total' => $total,
                 ]);
 
-                // 3. Detalle y descuento de stock
                 foreach ($details as [$medicine, $quantity, $subtotal]) {
                     $sale->details()->create([
                         'medication_id' => $medicine->id,
@@ -105,7 +94,6 @@ class SaleController extends Controller
     public function destroy(Sale $sale)
     {
         DB::transaction(function () use ($sale) {
-            // Se bloquea la venta para que un doble envío no devuelva el stock dos veces
             $sale = Sale::lockForUpdate()->findOrFail($sale->id);
 
             foreach ($sale->details as $detail) {

@@ -43,5 +43,17 @@
         <div class="invalid-feedback">{{ $message }}</div>
     @enderror
 </div>
+<div class="mb-3">
+    <label for="image" class="form-label">Imagen (opcional)</label>
+    <input type="file" name="image" id="image" accept="image/*"
+        class="form-control @error('image') is-invalid @enderror">
+    @error('image')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+    @if (!empty($medicine->image))
+        <img src="{{ asset('storage/' . $medicine->image) }}" alt="Imagen de {{ $medicine->name }}"
+            class="d-block rounded mt-2" style="width: 80px; height: 80px; object-fit: cover;">
+    @endif
+</div>
 <button type="submit" class="btn btn-primary text-white">Guardar</button>
 <a href="{{ route('medicines.index') }}" class="btn btn-secondary">Cancelar</a>
