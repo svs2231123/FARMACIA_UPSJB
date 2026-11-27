@@ -80,6 +80,11 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        // Regla restrictOnDelete: ¿tiene ventas?
+        if ($user->sales()->exists()) {
+            return to_route('users.index')
+                ->with('error', 'No se puede eliminar: tiene ventas asociadas.');
+        }
         $user->delete();
 
         return to_route('users.index')

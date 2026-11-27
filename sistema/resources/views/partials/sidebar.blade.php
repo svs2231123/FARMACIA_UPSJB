@@ -44,7 +44,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="" class="nav-link sidebar-link text-white-50 rounded-4 px-3 py-2 d-flex align-items-center gap-2" aria-current="">
+          <a href="{{ route('sales.index') }}" class="nav-link sidebar-link text-white-50 rounded-4 px-3 py-2 d-flex align-items-center gap-2 {{ request()->is(['sales*']) ? 'active_item' : null }}" aria-current="{{ request()->is(['sales*']) ? 'page' : null }}">
             <i class="bi bi-cart3 fs-6"></i><span class="small fw-medium">Ventas</span>
           </a>
         </li>
